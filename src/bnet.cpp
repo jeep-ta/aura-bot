@@ -1477,6 +1477,50 @@ void CBNET::ProcessChatEvent(const CIncomingChatEvent* chatEvent)
           }
 
           //
+          // !SAYPLAYER (private message to a specific player in lobby or active game)
+          //
+
+          case HashCode("sayplayer"):
+          {
+            if (Payload.empty() || !IsRootAdmin(User))
+              break;
+
+            string       TargetPlayer;
+            string       Message;
+            stringstream SS;
+            SS << Payload;
+            SS >> TargetPlayer;
+
+            if (!SS.fail() && !SS.eof())
+            {
+              getline(SS, Message);
+              const string::size_type Start = Message.find_first_not_of(' ');
+
+              if (Start != string::npos)
+                Message = Message.substr(Start);
+
+              if (!Message.empty())
+              {
+                if (m_Aura->m_CurrentGame)
+                {
+                  CGamePlayer* Target = m_Aura->m_CurrentGame->GetPlayerFromName(TargetPlayer, false);
+                  if (Target)
+                    m_Aura->m_CurrentGame->SendChat(Target, Message);
+                }
+
+                for (auto& game : m_Aura->m_Games)
+                {
+                  CGamePlayer* Target = game->GetPlayerFromName(TargetPlayer, false);
+                  if (Target)
+                    game->SendChat(Target, Message);
+                }
+              }
+            }
+
+            break;
+          }
+
+          //
           // !SP
           //
 

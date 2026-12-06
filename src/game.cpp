@@ -3758,36 +3758,35 @@ void CGame::EventPlayerMapSize(CGamePlayer* player, CIncomingMapSize* mapSize)
   {
     // the player doesn't have the map
 
-    SendAllChat(player->GetName() + ", Map downloading is disabled for this bot, please download the map manually");
+    string* MapData = m_Map->GetMapData();
 
-    if (false)
+    if (!MapData->empty())
     {
-      string* MapData = m_Map->GetMapData();
-
-      if (!MapData->empty())
+      if (Admin || m_Aura->m_AllowDownloads == 1 || (m_Aura->m_AllowDownloads == 2 && player->GetDownloadAllowed()))
       {
-        if (Admin || m_Aura->m_AllowDownloads == 1 || (m_Aura->m_AllowDownloads == 2 && player->GetDownloadAllowed()))
+        if (!player->GetDownloadStarted() && mapSize->GetSizeFlag() == 1)
         {
-          if (!player->GetDownloadStarted() && mapSize->GetSizeFlag() == 1)
-          {
-            // inform the client that we are willing to send the map
+          // inform the client that we are willing to send the map
 
-            Print2("[GAME: " + m_GameName + "] map download started for player [" + player->GetName() + "]");
-            Send(player, m_Protocol->SEND_W3GS_STARTDOWNLOAD(GetHostPID()));
-            player->SetDownloadStarted(true);
-            player->SetStartedDownloadingTicks(GetTicks());
-          }
-          else
-            player->SetLastMapPartAcked(mapSize->GetMapSize());
+          Print2("[GAME: " + m_GameName + "] map download started for player [" + player->GetName() + "]");
+          Send(player, m_Protocol->SEND_W3GS_STARTDOWNLOAD(GetHostPID()));
+          player->SetDownloadStarted(true);
+          player->SetStartedDownloadingTicks(GetTicks());
         }
+        else
+          player->SetLastMapPartAcked(mapSize->GetMapSize());
       }
-      else
+      else if (m_Aura->m_AllowDownloads == 0)
       {
-        player->SetDeleteMe(true);
-        player->SetLeftReason("doesn't have the map and there is no local copy of the map to send");
-        player->SetLeftCode(PLAYERLEAVE_LOBBY);
-        OpenSlot(GetSIDFromPID(player->GetPID()), false);
+        SendChat(player, "Map downloading is disabled for this bot, please download the map manually.");
       }
+    }
+    else
+    {
+      player->SetDeleteMe(true);
+      player->SetLeftReason("doesn't have the map and there is no local copy of the map to send");
+      player->SetLeftCode(PLAYERLEAVE_LOBBY);
+      OpenSlot(GetSIDFromPID(player->GetPID()), false);
     }
   }
   else if (player->GetDownloadStarted())
