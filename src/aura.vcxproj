@@ -132,6 +132,7 @@
     </ProjectReference>
     <ProjectReference Include="..\StormLib\StormLib_vs15.vcxproj">
       <Project>{78424708-1f6e-4d4b-920c-fb6d26847055}</Project>
+      <SetConfiguration>Configuration=ReleaseUS</SetConfiguration>
       <Private>false</Private>
       <ReferenceOutputAssembly>true</ReferenceOutputAssembly>
       <CopyLocalSatelliteAssemblies>true</CopyLocalSatelliteAssemblies>
